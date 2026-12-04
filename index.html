@@ -81,6 +81,37 @@
           <div><dt>LDL</dt><dd id="ldl"></dd></div>
         </dl>
       </section>
+      
+<!-- Patient allergies and intolerances -->
+<section class="card" aria-labelledby="allergies-title">
+  <h2 id="allergies-title">Allergies and Intolerances</h2>
+  <p id="allergies-status" role="status"></p>
+  <p id="allergies-error" role="alert"></p>
+  <ul id="allergies-list"></ul>
+</section>
+
+<!-- Patient medical conditions -->
+<section class="card" aria-labelledby="conditions-title">
+  <h2 id="conditions-title">Medical Conditions</h2>
+  <p id="conditions-status" role="status"></p>
+  <p id="conditions-error" role="alert"></p>
+  <ul id="conditions-list"></ul>
+</section>
+<!-- Patient medications -->
+<section class="card" aria-labelledby="medications-title">
+  <h2 id="medications-title">Medications</h2>
+  <p id="medications-status" role="status"></p>
+  <p id="medications-error" role="alert"></p>
+  <ul id="medications-list"></ul>
+</section>
+
+<!-- Patient immunization history -->
+<section class="card" aria-labelledby="immunizations-title">
+  <h2 id="immunizations-title">Immunization History</h2>
+  <p id="immunizations-status" role="status"></p>
+  <p id="immunizations-error" role="alert"></p>
+  <ul id="immunizations-list"></ul>
+</section>
       <p class="actions"><a href="./" id="sign-out">Sign out</a></p>
     </div>
   </main>
@@ -118,7 +149,11 @@
       } finally {
         status.textContent = "";
       }
-      await loadResults(client);
+   
+await Promise.all([
+  loadResults(client),
+  loadClinicalData(client)
+]);
     }
 
     // Clear the browser's SMART session so the student sees the sign-in links again.
@@ -304,6 +339,118 @@
         age -= 1;
       }
       return age < 0 ? "Not recorded" : age + " years";
+    }
+    
+    // Extract readable text from a FHIR CodeableConcept.
+    function conceptText(concept) {
+      return concept?.text ||
+        concept?.coding?.find(c => c.display)?.display ||
+        concept?.coding?.[0]?.code ||
+        "Not recorded";
+    }
+
+    // Retrieve and display additional patient resources.
+    async function loadClinicalData(client) {
+      await Promise.all([
+        loadClinicalResource(
+          client, "AllergyIntolerance", "allergies",
+          resource => [
+            conceptText(resource.code),
+            resource.clinicalStatus ?
+              conceptText(resource.clinicalStatus) : ""
+          ].filter(Boolean).join(" — ")
+        ),
+
+        loadClinicalResource(
+          client, "Condition", "conditions",
+          resource => [
+            conceptText(resource.code),
+            resource.clinicalStatus ?
+              conceptText(resource.clinicalStatus) : ""
+          ].filter(Boolean).join(" — ")
+        ),
+
+        loadClinicalResource(
+          client, "MedicationRequest", "medications",
+          resource => [
+            resource.medicationCodeableConcept ?
+              conceptText(resource.medicationCodeableConcept) :
+              resource.medicationReference?.display ||
+              resource.medicationReference?.reference ||
+              "Medication name not recorded",
+            resource.dosageInstruction?.[0]?.text,
+            resource.status
+          ].filter(Boolean).join(" — ")
+        ),
+
+        loadClinicalResource(
+          client, "Immunization", "immunizations",
+          resource => [
+            conceptText(resource.vaccineCode),
+            resource.occurrenceDateTime?.split("T")[0] ||
+              resource.occurrenceString,
+            resource.status
+          ].filter(Boolean).join(" — ")
+        )
+      ]);
+    }
+
+    // Search the FHIR server using the authorized patient ID.
+    async function loadClinicalResource(
+      client, resourceType, sectionId, formatter
+    ) {
+      const list = document.getElementById(sectionId + "-list");
+      const status = document.getElementById(sectionId + "-status");
+      const error = document.getElementById(sectionId + "-error");
+
+      list.replaceChildren();
+      status.textContent = "Loading information...";
+      error.textContent = "";
+
+      try {
+        if (!client.patient.id) {
+          throw new Error("Missing patient context");
+        }
+
+        const query = new URLSearchParams({
+          patient: client.patient.id
+        });
+
+        const resources = await client.request(
+          resourceType + "?" + query,
+          {
+            pageLimit: 0,
+            flat: true
+          }
+        );
+
+        if (!Array.isArray(resources)) {
+          throw new Error("Unexpected FHIR response");
+        }
+
+        const records = resources.filter(
+          resource => resource.resourceType === resourceType
+        );
+
+        if (records.length === 0) {
+          status.textContent =
+            "No matching records found for this patient.";
+          return;
+        }
+
+        records.forEach(resource => {
+          const item = document.createElement("li");
+          item.textContent = formatter(resource);
+          list.appendChild(item);
+        });
+
+        status.textContent = "";
+
+      } catch (err) {
+        status.textContent = "";
+        error.textContent =
+          "Unable to retrieve " + resourceType + " information.";
+      }
     }
   </script>
 </body>
