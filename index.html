@@ -40,6 +40,46 @@
     .actions { margin-bottom: 0; }
     [role="alert"] { color: #8a1f1f; }
     [role="alert"]:empty, [role="status"]:empty { margin: 0; }
+    
+    /* Clinical status labels */
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      margin-left: 8px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .status-active {
+      background: #fff3cd;
+      color: #664d03;
+    }
+
+    .status-resolved,
+    .status-completed {
+      background: #d1e7dd;
+      color: #0f5132;
+    }
+
+    .status-medication-active {
+      background: #cfe2ff;
+      color: #084298;
+    }
+
+    .status-stopped,
+    .status-inactive,
+    .status-unknown {
+      background: #e9ecef;
+      color: #495057;
+    }
+
+    .status-on-hold {
+      background: #ffe5d0;
+      color: #984c0c;
+    }
+
   </style>
 </head>
 <body>
@@ -358,16 +398,42 @@ await Promise.all([
     }
 
     // Retrieve and display additional patient resources.
-    async function loadClinicalData(client) {
-      await Promise.all([
-        loadClinicalResource(
-          client, "AllergyIntolerance", "allergies",
-          resource => [
-            conceptText(resource.code),
-            resource.clinicalStatus ?
-              conceptText(resource.clinicalStatus) : ""
-          ].filter(Boolean).join(" — ")
-        ),
+    
+async function loadClinicalData(client) {
+  await Promise.all([
+    loadClinicalResource(
+      client, "AllergyIntolerance", "allergies",
+      resource => conceptText(resource.code)
+    ),
+
+    loadClinicalResource(
+      client, "Condition", "conditions",
+      resource => conceptText(resource.code)
+    ),
+
+    loadClinicalResource(
+      client, "MedicationRequest", "medications",
+      resource => [
+        resource.medicationCodeableConcept ?
+          conceptText(resource.medicationCodeableConcept) :
+          resource.medicationReference?.display ||
+          resource.medicationReference?.reference ||
+          "Medication name not recorded",
+        resource.dosageInstruction?.[0]?.text
+      ].filter(Boolean).join(" — ")
+    ),
+
+    loadClinicalResource(
+      client, "Immunization", "immunizations",
+      resource => [
+        conceptText(resource.vaccineCode),
+        resource.occurrenceDateTime?.split("T")[0] ||
+          resource.occurrenceString
+      ].filter(Boolean).join(" — ")
+    )
+  ]);
+}
+
 
         loadClinicalResource(
           client, "Condition", "conditions",
@@ -455,7 +521,41 @@ await Promise.all([
 }
         records.forEach(resource => {
           const item = document.createElement("li");
-          item.textContent = formatter(resource);
+         
+item.textContent = formatter(resource);
+
+// Extract the resource status.
+const rawStatus =
+  resource.clinicalStatus?.coding?.[0]?.code ||
+  resource.clinicalStatus?.text ||
+  resource.status ||
+  "unknown";
+
+const statusCode = rawStatus.toLowerCase().trim();
+
+// Create a coloured status label.
+const badge = document.createElement("span");
+badge.classList.add("status-badge");
+
+const knownStatuses = [
+  "active", "resolved", "completed",
+  "stopped", "inactive", "on-hold"
+];
+
+if (
+  resourceType === "MedicationRequest" &&
+  statusCode === "active"
+) {
+  badge.classList.add("status-medication-active");
+} else if (knownStatuses.includes(statusCode)) {
+  badge.classList.add("status-" + statusCode);
+} else {
+  badge.classList.add("status-unknown");
+}
+
+badge.textContent = statusCode.replace(/-/g, " ");
+item.appendChild(badge);
+
           list.appendChild(item);
         });
 
