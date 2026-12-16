@@ -435,40 +435,7 @@ async function loadClinicalData(client) {
 }
 
 
-        loadClinicalResource(
-          client, "Condition", "conditions",
-          resource => [
-            conceptText(resource.code),
-            resource.clinicalStatus ?
-              conceptText(resource.clinicalStatus) : ""
-          ].filter(Boolean).join(" — ")
-        ),
-
-        loadClinicalResource(
-          client, "MedicationRequest", "medications",
-          resource => [
-            resource.medicationCodeableConcept ?
-              conceptText(resource.medicationCodeableConcept) :
-              resource.medicationReference?.display ||
-              resource.medicationReference?.reference ||
-              "Medication name not recorded",
-            resource.dosageInstruction?.[0]?.text,
-            resource.status
-          ].filter(Boolean).join(" — ")
-        ),
-
-        loadClinicalResource(
-          client, "Immunization", "immunizations",
-          resource => [
-            conceptText(resource.vaccineCode),
-            resource.occurrenceDateTime?.split("T")[0] ||
-              resource.occurrenceString,
-            resource.status
-          ].filter(Boolean).join(" — ")
-        )
-      ]);
-    }
-
+       
     // Search the FHIR server using the authorized patient ID.
     async function loadClinicalResource(
       client, resourceType, sectionId, formatter
