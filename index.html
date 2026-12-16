@@ -294,8 +294,16 @@ await Promise.all([
 
     // Combine the value and unit for display, or show "Not recorded" for a missing value.
     function formatQuantity({ value, unit }) {
-      return value === undefined ? "Not recorded" : (value + " " + unit).trim();
-    }
+  if (!Number.isFinite(value)) {
+    return "Not recorded";
+  }
+
+  const formattedValue = Number.isInteger(value)
+    ? value.toString()
+    : value.toFixed(1);
+
+  return (formattedValue + " " + (unit || "")).trim();
+}
 
     // Display the calendar date from the FHIR timestamp without shifting it
     // into the browser's time zone. Keep the source date precision.
@@ -438,6 +446,13 @@ await Promise.all([
           return;
         }
 
+        if (resourceType === "Immunization") {
+  records.sort((a, b) => {
+    const dateA = Date.parse(a.occurrenceDateTime) || 0;
+    const dateB = Date.parse(b.occurrenceDateTime) || 0;
+    return dateB - dateA;
+  });
+}
         records.forEach(resource => {
           const item = document.createElement("li");
           item.textContent = formatter(resource);
