@@ -142,7 +142,7 @@
   <h2 id="medications-title">Medications</h2>
   <p id="medications-status" role="status"></p>
   <p id="medications-error" role="alert"></p>
-  <ul id="medications-list"></ul>
+  <div id="medications-list"></div>
 </section>
 
 <!-- Patient immunization history -->
@@ -486,7 +486,37 @@ async function loadClinicalData(client) {
     return dateB - dateA;
   });
 }
-        records.forEach(resource => {
+        
+         
+const medicationGroups = {};
+
+if (resourceType === "MedicationRequest") {
+  const groupTitles = {
+    active: "Active Medication Orders",
+    history: "Medication History",
+    other: "Other Medication Orders"
+  };
+
+  Object.entries(groupTitles).forEach(([key, title]) => {
+    const group = document.createElement("section");
+    const heading = document.createElement("h3");
+    const groupList = document.createElement("ul");
+
+    heading.textContent = title;
+    group.appendChild(heading);
+    group.appendChild(groupList);
+    group.hidden = true;
+
+    list.appendChild(group);
+
+    medicationGroups[key] = {
+      section: group,
+      list: groupList
+    };
+  });
+}
+        
+ records.forEach(resource => {
           const item = document.createElement("li");
          
 item.textContent = formatter(resource);
@@ -523,7 +553,26 @@ if (
 badge.textContent = statusCode.replace(/-/g, " ");
 item.appendChild(badge);
 
-          list.appendChild(item);
+        
+if (resourceType === "MedicationRequest") {
+  let groupKey = "other";
+
+  if (statusCode === "active") {
+    groupKey = "active";
+  } else if (
+    ["completed", "stopped", "cancelled"].includes(statusCode)
+  ) {
+    groupKey = "history";
+  }
+
+  const targetGroup = medicationGroups[groupKey];
+  targetGroup.section.hidden = false;
+  targetGroup.list.appendChild(item);
+
+} else {
+  list.appendChild(item);
+}
+
         });
 
         status.textContent = "";
