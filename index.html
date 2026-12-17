@@ -299,13 +299,49 @@
         grid-template-columns: repeat(2, 1fr);
       }
     }
-  
+
+   
+    /* Back to Top button */
+    .back-to-top {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 100;
+      display: inline-block;
+      background: #075580;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 30px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+
+    .back-to-top:hover,
+    .back-to-top:focus-visible {
+      background: #123c56;
+      color: #ffffff;
+    }
+
+    main {
+      padding-bottom: 90px;
+    }
+
+    @media (max-width: 480px) {
+      .back-to-top {
+        bottom: 15px;
+        right: 15px;
+        padding: 10px 14px;
+      }
+    }
+ 
   </style>
 </head>
 <body>
   <main>
    
-<header class="portal-header">
+<header class="portal-header" id="portal-top">
   <h1>SMART Patient Portal</h1>
   <p>My Health Record</p>
  </header>
@@ -394,6 +430,11 @@
   <p id="immunizations-error" role="alert"></p>
   <ul id="immunizations-list"></ul>
 </section>
+      
+<a href="#portal-top" class="back-to-top">
+  ↑ Back to Top
+</a>
+
       <p class="actions"><a href="./" id="sign-out">Sign out</a></p>
     </div>
   </main>
