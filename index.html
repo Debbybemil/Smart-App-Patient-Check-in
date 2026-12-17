@@ -112,6 +112,36 @@
       padding-bottom: 12px;
       margin-bottom: 12px;
     }   
+    
+    /* Enhanced allergy information */
+    #allergies-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    #allergies-list li {
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+      line-height: 1.8;
+      background: #f8fafc;
+      border: 1px solid #cbd5df;
+      border-left: 4px solid #075580;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    #allergies-list li::first-line {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    #allergies-list .status-badge {
+      display: block;
+      width: fit-content;
+      margin: 8px 0 0;
+    }
+
   </style>
 </head>
 <body>
@@ -435,7 +465,34 @@ async function loadClinicalData(client) {
   await Promise.all([
     loadClinicalResource(
       client, "AllergyIntolerance", "allergies",
-      resource => conceptText(resource.code)
+    
+resource => {
+  const reactions = (resource.reaction || []).map(reaction => {
+    const manifestations = (reaction.manifestation || [])
+      .map(conceptText)
+      .join(", ");
+
+    return "Reaction: " +
+      (manifestations || "Not recorded") +
+      " | Severity: " +
+      (reaction.severity || "Not recorded");
+  });
+
+  return [
+    conceptText(resource.code),
+    "Type: " + (resource.type || "Not recorded"),
+    "Category: " +
+      (resource.category?.join(", ") || "Not recorded"),
+    ...(reactions.length ? reactions : [
+      "Reaction and severity: Not recorded"
+    ]),
+    "Criticality: " +
+      (resource.criticality || "Not recorded"),
+    "Verification: " +
+      conceptText(resource.verificationStatus)
+  ].join("\n");
+}
+
     ),
 
     loadClinicalResource(
