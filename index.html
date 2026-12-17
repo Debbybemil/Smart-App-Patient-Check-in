@@ -451,7 +451,12 @@ async function loadClinicalData(client) {
           resource.medicationReference?.display ||
           resource.medicationReference?.reference ||
           "Medication name not recorded",
-        resource.dosageInstruction?.[0]?.text
+        
+resource.dosageInstruction?.[0]?.text,
+resource.authoredOn
+  ? "Ordered: " + resource.authoredOn.split("T")[0]
+  : "Order date not recorded"
+
       ].filter(Boolean).join(" — ")
     ),
 
@@ -521,6 +526,24 @@ async function loadClinicalData(client) {
         
          
 const medicationGroups = {};
+        
+if (resourceType === "MedicationRequest") {
+  records.sort((a, b) => {
+    const dateA = Date.parse(a.authoredOn);
+    const dateB = Date.parse(b.authoredOn);
+
+    if (Number.isNaN(dateA)) {
+      return Number.isNaN(dateB) ? 0 : 1;
+    }
+
+    if (Number.isNaN(dateB)) {
+      return -1;
+    }
+
+    return dateB - dateA;
+  });
+}
+
 
 if (resourceType === "MedicationRequest") {
   const groupTitles = {
