@@ -42,6 +42,8 @@
     [role="alert"]:empty, [role="status"]:empty { margin: 0; }
     
     /* Clinical status labels */
+
+    
     .status-badge {
       display: inline-block;
       padding: 3px 10px;
@@ -56,6 +58,7 @@
       background: #fff3cd;
       color: #664d03;
     }
+
 
     .status-resolved,
     .status-completed {
@@ -204,12 +207,63 @@
       width: fit-content;
       margin: 8px 0 0;
     }
-   
+
+    
+    /* SMART Patient Portal styling */
+    .portal-header {
+      background: linear-gradient(135deg, #123c56, #075580);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: clamp(20px, 5vw, 32px);
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(18, 60, 86, 0.12);
+    }
+
+    .portal-header h1 {
+      color: #ffffff;
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 5vw, 2.4rem);
+    }
+
+    .portal-header p {
+      color: #d5e5ef;
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+    }
+
+    .sandbox-label {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+    }
+
+    main {
+      max-width: 64rem;
+    }
+
+    section.card {
+      box-shadow: 0 2px 8px rgba(18, 42, 56, 0.05);
+    }
+
+    section.card h2 {
+      color: #123c56;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e6edf3;
+    }
+
   </style>
 </head>
 <body>
   <main>
-    <h1>My record</h1>
+   
+<header class="portal-header">
+  <h1>SMART Patient Portal</h1>
+  <p>My Health Record</p>
+ </header>
+
 
     <p id="record-status" role="status">Loading your record…</p>
     <p id="error" role="alert"></p>
