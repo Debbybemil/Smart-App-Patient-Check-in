@@ -142,6 +142,39 @@
       margin: 8px 0 0;
     }
 
+    
+    /* Collapsible condition history */
+    #conditions-list details {
+      margin-top: 16px;
+      border: 1px solid #cbd5df;
+      border-radius: 8px;
+      background: #f8fafc;
+      padding: 12px 16px;
+    }
+
+    #conditions-list summary {
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 650;
+      color: #075580;
+      padding: 6px 0;
+    }
+
+    #conditions-list summary:hover {
+      color: #084298;
+    }
+
+    #conditions-list summary:focus-visible {
+      outline: 2px solid #075580;
+      outline-offset: 4px;
+    }
+
+    #conditions-list details[open] summary {
+      border-bottom: 1px solid #cbd5df;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
   </style>
 </head>
 <body>
@@ -197,7 +230,7 @@
   <h2 id="conditions-title">Medical Conditions</h2>
   <p id="conditions-status" role="status"></p>
   <p id="conditions-error" role="alert"></p>
-  <ul id="conditions-list"></ul>
+  <div id="conditions-list"></div>
 </section>
 <!-- Patient medications -->
 <section class="card" aria-labelledby="medications-title">
@@ -602,12 +635,23 @@ if (resourceType === "MedicationRequest") {
 }
 
 
-if (resourceType === "MedicationRequest") {
-  const groupTitles = {
-    active: "Active Medication Orders",
-    history: "Medication History",
-    other: "Other Medication Orders"
-  };
+
+if (
+  resourceType === "MedicationRequest" ||
+  resourceType === "Condition"
+) {
+  const groupTitles = resourceType === "Condition"
+    ? {
+        active: "Active Conditions",
+        history: "Condition History",
+        other: "Other Conditions"
+      }
+    : {
+        active: "Active Medication Orders",
+        history: "Medication History",
+        other: "Other Medication Orders"
+      };
+
 
   Object.entries(groupTitles).forEach(([key, title]) => {
     
@@ -672,16 +716,33 @@ badge.textContent = statusCode.replace(/-/g, " ");
 item.appendChild(badge);
 
         
-if (resourceType === "MedicationRequest") {
+
+if (
+  resourceType === "MedicationRequest" ||
+  resourceType === "Condition"
+) {
   let groupKey = "other";
 
-  if (statusCode === "active") {
-    groupKey = "active";
-  } else if (
-    ["completed", "stopped", "cancelled"].includes(statusCode)
-  ) {
-    groupKey = "history";
+  if (resourceType === "Condition") {
+    if (
+      ["active", "recurrence", "relapse"].includes(statusCode)
+    ) {
+      groupKey = "active";
+    } else if (
+      ["resolved", "inactive", "remission"].includes(statusCode)
+    ) {
+      groupKey = "history";
+    }
+  } else {
+    if (statusCode === "active") {
+      groupKey = "active";
+    } else if (
+      ["completed", "stopped", "cancelled"].includes(statusCode)
+    ) {
+      groupKey = "history";
+    }
   }
+
 
   const targetGroup = medicationGroups[groupKey];
   targetGroup.section.hidden = false;
@@ -694,7 +755,12 @@ if (resourceType === "MedicationRequest") {
         });
 
       
-if (resourceType === "MedicationRequest") {
+
+if (
+  resourceType === "MedicationRequest" ||
+  resourceType === "Condition"
+) {
+
   Object.values(medicationGroups).forEach(group => {
     const heading = group.section.firstElementChild;
     const count = group.list.childElementCount;
