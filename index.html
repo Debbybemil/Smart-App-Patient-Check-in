@@ -382,8 +382,32 @@ await Promise.all([
       ].filter(Boolean).join(", ") ||
       "Not recorded";
 
-    document.getElementById("marital-status").textContent =
-      conceptText(patient.maritalStatus);
+   
+const maritalStatusMap = {
+  A: "Annulled",
+  D: "Divorced",
+  I: "Interlocutory",
+  L: "Legally separated",
+  M: "Married",
+  P: "Polygamous",
+  S: "Never married",
+  T: "Domestic partner",
+  U: "Unmarried",
+  W: "Widowed"
+};
+
+const maritalCoding = patient.maritalStatus?.coding?.find(
+  coding =>
+    coding.system ===
+      "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus" ||
+    coding.system ===
+      "http://hl7.org/fhir/v3/MaritalStatus"
+);
+
+document.getElementById("marital-status").textContent =
+  maritalStatusMap[maritalCoding?.code] ||
+  conceptText(patient.maritalStatus);
+
 
     const preferredLanguages = (patient.communication || [])
       .filter(item => item.preferred === true)
