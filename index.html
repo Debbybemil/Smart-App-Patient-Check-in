@@ -613,6 +613,16 @@ if (resourceType === "MedicationRequest") {
 
         });
 
+      
+if (resourceType === "MedicationRequest") {
+  Object.values(medicationGroups).forEach(group => {
+    const heading = group.section.firstElementChild;
+    const count = group.list.childElementCount;
+
+    heading.textContent += " (" + count + ")";
+  });
+}
+  
         status.textContent = "";
 
       } catch (err) {
