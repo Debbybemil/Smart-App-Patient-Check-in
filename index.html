@@ -254,6 +254,52 @@
       border-bottom: 2px solid #e6edf3;
     }
 
+  
+    /* Patient portal navigation */
+    .portal-nav {
+      display: grid;
+      grid-template-columns:
+        repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5df;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(18, 42, 56, 0.05);
+    }
+
+    .portal-nav a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: #eef5fa;
+      color: #075580;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 12px 8px;
+      border-radius: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .portal-nav a:hover,
+    .portal-nav a:focus-visible {
+      background: #075580;
+      color: #ffffff;
+    }
+
+    section.card h2 {
+      scroll-margin-top: 20px;
+    }
+
+    @media (max-width: 480px) {
+      .portal-nav {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  
   </style>
 </head>
 <body>
@@ -279,6 +325,15 @@
     </section>
 
     <div id="record" hidden>
+    <nav class="portal-nav" aria-label="Health record navigation">
+  <a href="#identity-title">Patient Details</a>
+  <a href="#results-title">Recent Results</a>
+  <a href="#allergies-title">Allergies</a>
+  <a href="#conditions-title">Medical Conditions</a>
+  <a href="#medications-title">Medications</a>
+  <a href="#immunizations-title">Immunizations</a>
+</nav>
+
       <section class="card" aria-labelledby="identity-title">
         <h2 id="identity-title">Patient details</h2>
         <dl>
