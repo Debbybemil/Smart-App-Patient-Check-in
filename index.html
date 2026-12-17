@@ -233,7 +233,7 @@
           <div><dt>Birth date</dt><dd id="birth-date"></dd></div>
           <div><dt>Age</dt><dd id="age"></dd></div>
           
-<div><dt>Patient ID</dt><dd id="patient-id"></dd></div>
+<div><dt>Medical Record Number</dt><dd id="patient-id"></dd></div>
 <div><dt>Telephone</dt><dd id="telephone"></dd></div>
 <div><dt>Email</dt><dd id="email"></dd></div>
 <div><dt>Address</dt><dd id="address"></dd></div>
@@ -346,8 +346,22 @@ await Promise.all([
       document.getElementById("age").textContent = formatAge(patient.birthDate);
       
     // Display additional patient demographics.
-    document.getElementById("patient-id").textContent =
-      patient.id || "Not recorded";
+    
+const mrn = (patient.identifier || []).find(
+  identifier =>
+    identifier.value &&
+    identifier.use !== "old" &&
+    identifier.type?.coding?.some(
+      coding =>
+        coding.system ===
+          "http://terminology.hl7.org/CodeSystem/v2-0203" &&
+        coding.code === "MR"
+    )
+);
+
+document.getElementById("patient-id").textContent =
+  mrn?.value || "Not recorded";
+
 
     const contacts = (patient.telecom || [])
       .filter(contact => contact.use !== "old");
