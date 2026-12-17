@@ -335,7 +335,70 @@
         padding: 10px 14px;
       }
     }
- 
+
+    /* Patient check-in styling */
+
+.checkin-options {
+  border: 1px solid #cbd5df;
+  border-radius: 8px;
+  padding: 18px;
+  margin: 20px 0;
+  background: #f8fafc;
+}
+
+.checkin-options legend {
+  font-weight: 600;
+  color: #123c56;
+  padding: 0 8px;
+}
+
+.checkin-options label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.checkin-options input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: #075580;
+}
+
+#confirm-checkin {
+  background: #075580;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 14px 24px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+}
+
+#confirm-checkin:hover:not(:disabled) {
+  background: #123c56;
+}
+
+#confirm-checkin:disabled {
+  background: #cbd5df;
+  color: #475569;
+  cursor: not-allowed;
+}
+
+#checkin-message {
+  color: #854d0e;
+  line-height: 1.6;
+}
+
+#checkin-status {
+  color: #166534;
+  font-weight: 600;
+  line-height: 1.6;
+}
   </style>
 </head>
 <body>
@@ -387,7 +450,36 @@
 
         </dl>
       </section>
+<section class="card" aria-labelledby="checkin-title">
+  <h2 id="checkin-title">Patient Check-in</h2>
 
+  <p>Please review your personal information above
+    before checking in.</p>
+
+  <fieldset class="checkin-options">
+    <legend>Is your personal information correct?</legend>
+
+    <label>
+      <input type="radio" name="demographic-review"
+        value="confirmed">
+      My personal information is correct.
+    </label>
+
+    <label>
+      <input type="radio" name="demographic-review"
+        value="changes">
+      My personal information needs updating.
+    </label>
+  </fieldset>
+
+  <p id="checkin-message" role="status"></p>
+
+  <button type="button" id="confirm-checkin" disabled>
+    Confirm Check-in
+  </button>
+
+  <p id="checkin-status" role="status"></p>
+</section>
       <section class="card" aria-labelledby="results-title">
         <h2 id="results-title">Recent results</h2>
         <p id="results-status" role="status"></p>
@@ -1074,5 +1166,47 @@ if (
       }
     }
   </script>
+  <script>
+  const checkinOptions = document.querySelectorAll(
+    'input[name="demographic-review"]'
+  );
+
+  const checkinButton =
+    document.getElementById("confirm-checkin");
+
+  const checkinMessage =
+    document.getElementById("checkin-message");
+
+  const checkinStatus =
+    document.getElementById("checkin-status");
+
+  checkinOptions.forEach(option => {
+    option.addEventListener("change", () => {
+      if (option.value === "confirmed") {
+        checkinButton.disabled = false;
+        checkinMessage.textContent = "";
+      } else {
+        checkinButton.disabled = true;
+        checkinMessage.textContent =
+          "Please notify reception staff of any required changes.";
+      }
+    });
+  });
+
+  checkinButton.addEventListener("click", () => {
+    const checkinTime = new Date();
+
+    checkinStatus.textContent =
+      "Check-in confirmed for this session. Date and time: " +
+      checkinTime.toLocaleString();
+
+    checkinButton.textContent = "Check-in Confirmed";
+    checkinButton.disabled = true;
+
+    checkinOptions.forEach(option => {
+      option.disabled = true;
+    });
+  });
+</script>
 </body>
 </html>
