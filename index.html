@@ -232,6 +232,14 @@
           <div><dt>Gender</dt><dd id="gender"></dd></div>
           <div><dt>Birth date</dt><dd id="birth-date"></dd></div>
           <div><dt>Age</dt><dd id="age"></dd></div>
+          
+<div><dt>Patient ID</dt><dd id="patient-id"></dd></div>
+<div><dt>Telephone</dt><dd id="telephone"></dd></div>
+<div><dt>Email</dt><dd id="email"></dd></div>
+<div><dt>Address</dt><dd id="address"></dd></div>
+<div><dt>Marital status</dt><dd id="marital-status"></dd></div>
+<div><dt>Preferred language</dt><dd id="preferred-language"></dd></div>
+
         </dl>
       </section>
 
@@ -336,6 +344,54 @@ await Promise.all([
       document.getElementById("gender").textContent = patient.gender || "Not recorded";
       document.getElementById("birth-date").textContent = patient.birthDate || "Not recorded";
       document.getElementById("age").textContent = formatAge(patient.birthDate);
+      
+    // Display additional patient demographics.
+    document.getElementById("patient-id").textContent =
+      patient.id || "Not recorded";
+
+    const contacts = (patient.telecom || [])
+      .filter(contact => contact.use !== "old");
+
+    const telephone = contacts
+      .find(contact => contact.system === "phone" && contact.value);
+
+    const email = contacts
+      .find(contact => contact.system === "email" && contact.value);
+
+    document.getElementById("telephone").textContent =
+      telephone?.value || "Not recorded";
+
+    document.getElementById("email").textContent =
+      email?.value || "Not recorded";
+
+    const addresses = (patient.address || [])
+      .filter(address => address.use !== "old");
+
+    const address =
+      addresses.find(item => item.use === "home") ||
+      addresses[0];
+
+    document.getElementById("address").textContent =
+      address?.text ||
+      [
+        ...(address?.line || []),
+        address?.city,
+        address?.state,
+        address?.postalCode,
+        address?.country
+      ].filter(Boolean).join(", ") ||
+      "Not recorded";
+
+    document.getElementById("marital-status").textContent =
+      conceptText(patient.maritalStatus);
+
+    const preferredLanguages = (patient.communication || [])
+      .filter(item => item.preferred === true)
+      .map(item => conceptText(item.language));
+
+    document.getElementById("preferred-language").textContent =
+      preferredLanguages.join(", ") || "Not recorded";
+
     }
 
     // Search Observation by the authorized patient ID and LOINC codes. Read each
