@@ -461,6 +461,50 @@
     display: inline-block;
     margin-top: 16px;
   }
+} 
+  /* Appointment information panel */
+
+.appointment-panel {
+  background: #edf4f8;
+  border: 1px solid #cbd5df;
+  border-left: 4px solid #075580;
+  border-radius: 8px;
+  padding: 20px;
+  margin: 20px 0;
+}
+
+.appointment-panel h3 {
+  color: #075580;
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 20px;
+}
+
+#appointments-status {
+  color: #475569;
+  line-height: 1.6;
+}
+
+#appointments-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#appointments-list li {
+  background: #ffffff;
+  border: 1px solid #cbd5df;
+  border-radius: 8px;
+  padding: 16px;
+  margin-top: 12px;
+  line-height: 1.8;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+#appointments-list li::first-line {
+  font-weight: 700;
+  color: #123c56;
 }  
   </style>
 </head>
@@ -522,7 +566,18 @@
       </section>
 <section class="card" aria-labelledby="checkin-title">
   <h2 id="checkin-title">Patient Check-in</h2>
+<div id="appointment-panel" class="appointment-panel">
 
+  <h3>Appointment Information</h3>
+
+  <p id="appointments-status" role="status">
+    Loading appointment information…
+  </p>
+
+  <p id="appointments-error" role="alert"></p>
+  <ul id="appointments-list"></ul>
+
+</div>
   <p>Please review your personal information above
     before checking in.</p>
 
@@ -917,6 +972,45 @@ document.getElementById("marital-status").textContent =
     
 async function loadClinicalData(client) {
   await Promise.all([
+    loadClinicalResource(
+  client, "Appointment", "appointments",
+  resource => {
+
+    const appointmentName =
+      resource.description ||
+      (resource.serviceType?.[0]
+        ? conceptText(resource.serviceType[0])
+        : "") ||
+      "Appointment";
+
+    const appointmentDate = resource.start
+      ? new Date(resource.start).toLocaleDateString(
+          "en-GB", {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+          }
+        )
+      : "Not recorded";
+
+    const appointmentTime = resource.start
+      ? new Date(resource.start).toLocaleTimeString(
+          "en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+          }
+        )
+      : "Not recorded";
+
+    return [
+      appointmentName,
+      "Date: " + appointmentDate,
+      "Time: " + appointmentTime,
+      "Status: " + (resource.status || "Not recorded")
+    ].join("\n");
+  }
+),
     loadClinicalResource(
       client, "AllergyIntolerance", "allergies",
     
