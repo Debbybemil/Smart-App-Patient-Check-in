@@ -545,6 +545,45 @@
   font-size: 15px;
   margin-bottom: 0;
 }  
+   /* Visit type and appointment selection */
+
+#appointment-selection {
+  background: #edf4f8;
+  border: 1px solid #cbd5df;
+  border-radius: 8px;
+  padding: 18px;
+  margin: 16px 0;
+}
+
+#appointment-selection[hidden] {
+  display: none;
+}
+
+#appointment-selection label {
+  display: block;
+  font-weight: 600;
+  color: #123c56;
+  margin-bottom: 10px;
+}
+
+#selected-appointment {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5df;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #122a38;
+  font-size: 16px;
+}
+
+#visit-message {
+  color: #075580;
+  line-height: 1.6;
+}
+
+.checkin-options input:disabled + span {
+  color: #64748b;
+} 
   </style>
 </head>
 <body>
@@ -620,6 +659,33 @@
   <p>Please review your personal information above
     before checking in.</p>
 
+  <fieldset class="checkin-options">
+  <legend>What type of visit are you checking in for?</legend>
+
+  <label>
+    <input type="radio" name="visit-type"
+      id="visit-scheduled" value="scheduled" disabled>
+    Scheduled appointment
+  </label>
+
+  <label>
+    <input type="radio" name="visit-type"
+      id="visit-walkin" value="walkin">
+    Walk-in visit
+  </label>
+</fieldset>
+
+<div id="appointment-selection" hidden>
+  <label for="selected-appointment">
+    Select your appointment:
+  </label>
+
+  <select id="selected-appointment" disabled>
+    <option value="">Select an appointment</option>
+  </select>
+</div>
+
+<p id="visit-message" role="status"></p>
   <fieldset class="checkin-options">
     <legend>Is your personal information correct?</legend>
 
@@ -1234,6 +1300,43 @@ if (resourceType === "Appointment") {
     }
   });
 
+  const eligibleAppointments =
+  appointmentGroups.today.filter(resource =>
+    resource.id &&
+    ["booked", "arrived"].includes(resource.status)
+  );
+
+const appointmentSelect =
+  document.getElementById("selected-appointment");
+
+const scheduledOption =
+  document.getElementById("visit-scheduled");
+
+appointmentSelect.replaceChildren(
+  new Option("Select an appointment", "")
+);
+
+eligibleAppointments.forEach(resource => {
+
+  const name = resource.description ||
+    (resource.serviceType?.[0]
+      ? conceptText(resource.serviceType[0])
+      : "Appointment");
+
+  const time = new Date(resource.start)
+    .toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true
+    });
+
+  appointmentSelect.appendChild(
+    new Option(time + " — " + name, resource.id)
+  );
+});
+
+scheduledOption.disabled =
+  eligibleAppointments.length === 0;
   const groupTitles = {
     today: "Today's Appointments",
     upcoming: "Upcoming Appointments",
@@ -1460,65 +1563,163 @@ if (
   </script>
   <script>
   const checkinOptions = document.querySelectorAll(
-    'input[name="demographic-review"]'
-  );
+  'input[name="demographic-review"]'
+);
 
-  const checkinButton =
-    document.getElementById("confirm-checkin");
+const visitOptions = document.querySelectorAll(
+  'input[name="visit-type"]'
+);
 
-  const checkinMessage =
-    document.getElementById("checkin-message");
+const checkinButton =
+  document.getElementById("confirm-checkin");
 
-  const checkinStatus =
-    document.getElementById("checkin-status");
+const checkinMessage =
+  document.getElementById("checkin-message");
+
+const checkinStatus =
+  document.getElementById("checkin-status");
+
+const visitMessage =
+  document.getElementById("visit-message");
+
+const appointmentSelection =
+  document.getElementById("appointment-selection");
+
+const appointmentSelect =
+  document.getElementById("selected-appointment");
+
+const scheduledOption =
+  document.getElementById("visit-scheduled");
+
+let checkinCompleted = false;
+
+function updateCheckinButton() {
+
+  if (checkinCompleted) {
+    return;
+  }
+
+  const visitType = document.querySelector(
+    'input[name="visit-type"]:checked'
+  )?.value;
+
+  const demographics = document.querySelector(
+    'input[name="demographic-review"]:checked'
+  )?.value;
+
+  appointmentSelection.hidden =
+    visitType !== "scheduled";
+
+  appointmentSelect.disabled =
+    visitType !== "scheduled" || scheduledOption.disabled;
+
+  visitMessage.textContent = "";
+
+  if (visitType === "walkin") {
+    visitMessage.textContent =
+      "You have selected a walk-in visit.";
+  }
+
+  if (visitType === "scheduled" &&
+      !appointmentSelect.value) {
+
+    visitMessage.textContent =
+      "Please select your appointment.";
+  }
+
+  checkinMessage.textContent =
+    demographics === "changes"
+      ? "Please notify reception staff of any required changes."
+      : "";
+
+  const validVisit =
+    visitType === "walkin" ||
+    (visitType === "scheduled" &&
+      !scheduledOption.disabled &&
+      !appointmentSelect.disabled &&
+      Boolean(appointmentSelect.value));
+
+  checkinButton.disabled =
+    !validVisit || demographics !== "confirmed";
+}
+
+visitOptions.forEach(option => {
+  option.addEventListener("change", updateCheckinButton);
+});
+
+checkinOptions.forEach(option => {
+  option.addEventListener("change", updateCheckinButton);
+});
+
+appointmentSelect.addEventListener(
+  "change", updateCheckinButton
+);
+
+checkinButton.addEventListener("click", () => {
+
+  updateCheckinButton();
+
+  if (checkinButton.disabled || checkinCompleted) {
+    return;
+  }
+
+  const visitType = document.querySelector(
+    'input[name="visit-type"]:checked'
+  ).value;
+
+  const checkinTime = new Date();
+
+  const formattedDate =
+    checkinTime.toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+
+  const formattedTime =
+    checkinTime.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true
+    });
+
+  const visitLabel = visitType === "scheduled"
+    ? "Scheduled appointment"
+    : "Walk-in visit";
+
+  const appointmentLabel = visitType === "scheduled"
+    ? "Appointment: " +
+      appointmentSelect.selectedOptions[0].text + "\n"
+    : "";
+
+  checkinStatus.textContent =
+    "Check-in Successful\n" +
+    "You have confirmed your personal information.\n\n" +
+    "Visit type: " + visitLabel + "\n" +
+    appointmentLabel +
+    "Check-in date: " + formattedDate + "\n" +
+    "Check-in time: " + formattedTime + "\n\n" +
+    "Confirmation recorded for this session only. " +
+    "Not yet transmitted to the clinic.";
+
+  checkinCompleted = true;
+
+  checkinButton.textContent = "Check-in Confirmed";
+  checkinButton.classList.add("checkin-success");
+  checkinButton.disabled = true;
 
   checkinOptions.forEach(option => {
-    option.addEventListener("change", () => {
-      if (option.value === "confirmed") {
-        checkinButton.disabled = false;
-        checkinMessage.textContent = "";
-      } else {
-        checkinButton.disabled = true;
-        checkinMessage.textContent =
-          "Please notify reception staff of any required changes.";
-      }
-    });
+    option.disabled = true;
   });
 
-  checkinButton.addEventListener("click", () => {
-   const checkinTime = new Date();
-
-const formattedDate = checkinTime.toLocaleDateString(
-  "en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric"
-  }
-);
-
-const formattedTime = checkinTime.toLocaleTimeString(
-  "en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true
-  }
-);
-
-checkinStatus.textContent =
-  "Check-in Successful\n" +
-  "You have confirmed your personal information.\n\n" +
-  "Check-in date: " + formattedDate + "\n" +
-  "Check-in time: " + formattedTime + "\n\n" +
-  "Confirmation recorded for this session.";
-
-checkinButton.textContent = "Check-in Confirmed";
-checkinButton.classList.add("checkin-success");
-checkinButton.disabled = true;
-
-    checkinOptions.forEach(option => {
-      option.disabled = true;
-    });
+  visitOptions.forEach(option => {
+    option.disabled = true;
   });
+
+  appointmentSelect.disabled = true;
+});
+
+updateCheckinButton();
 </script>
 </body>
 </html>
