@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clinic Check-in | SMART Patient Portal</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f4f6;
+      color: #122a38;
+      margin: 0;
+      padding: 20px;
+    }
+
+    main {
+      max-width: 780px;
+      margin: 20px auto;
+    }
+
+    .portal-header {
+      background: linear-gradient(135deg, #123c56, #075580);
+      color: #ffffff;
+      padding: 36px 20px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .portal-header h1 {
+      margin: 0 0 12px;
+      font-size: 30px;
+    }
+
+    .portal-header p {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #cbd5df;
+      border-radius: 12px;
+      padding: 30px 20px;
+      text-align: center;
+    }
+
+    h2 {
+      color: #075580;
+      font-size: 28px;
+    }
+
+    .qr-code {
+      display: block;
+      width: 300px;
+      max-width: 100%;
+      height: auto;
+      margin: 20px auto;
+    }
+
+    .instructions {
+      line-height: 2;
+      text-align: left;
+      max-width: 340px;
+      margin: 20px auto;
+    }
+
+    .button {
+      display: inline-block;
+      background: #075580;
+      color: #ffffff;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 6px;
+    }
+
+    .button:hover {
+      background: #123c56;
+    }
+
+    .assistance {
+      margin-top: 24px;
+      padding: 16px;
+      background: #edf4f8;
+      border-radius: 8px;
+      line-height: 1.6;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      main {
+        margin: 0 auto;
+      }
+
+      .button {
+        display: none;
+      }
+
+      .card {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+
+    <header class="portal-header">
+      <h1>SMART Patient Portal</h1>
+      <p>Welcome to the Clinic</p>
+    </header>
+
+    <section class="card" aria-labelledby="qr-title">
+
+      <h2 id="qr-title">Scan to Check In</h2>
+
+      <p>Use your smartphone camera to scan the QR code.</p>
+
+      <img
+        class="qr-code"
+        src="Clinic-Check-in-QR.png"
+        alt="QR code to launch the SMART Patient Portal">
+
+      <ol class="instructions">
+        <li>Scan the QR code.</li>
+        <li>Sign in to the patient portal.</li>
+        <li>Verify your personal information.</li>
+        <li>Confirm your check-in.</li>
+      </ol>
+
+      <a class="button" href="launch.html">
+        Open Patient Portal
+      </a>
+
+      <button class="button" type="button"
+        onclick="window.print()">
+        Print QR Code
+      </button>
+
+      <p class="assistance">
+        Need assistance? Please speak with
+        our reception staff.
+      </p>
+
+    </section>
+
+  </main>
+</body>
+</html>
