@@ -778,12 +778,19 @@
 
     // Finish SMART sign-in and read the authorized Patient. The student sees
     // identity first, or sign-in links if there is no active session.
+    let checkinFhirClient = null;
     async function loadRecord() {
       const status = document.getElementById("record-status");
       let client;
       try {
         client = await FHIR.oauth2.ready();
         showPatient(await client.patient.read());
+        checkinFhirClient = client;
+
+console.info(
+  "Granted SMART scopes:",
+  client.state.tokenResponse?.scope || "Not reported"
+);
       } catch {
         document.getElementById("signed-out").hidden = false;
         if (client || cameBackFromAuth || typeof FHIR === "undefined") {
