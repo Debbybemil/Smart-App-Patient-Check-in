@@ -57,7 +57,7 @@ The application uses the SMART Health IT FHIR R4 simulation endpoint, constructe
 |FHIR resource|Request|How the response is used|
 |-|-|-|
 |Patient|GET `Patient/{id}` via `client.patient.read()`|Patient identity and existing demographic information for verification|
-|Observation|GET `Observation?patient={id}\&code={LOINC-system-and-codes}`|Most recent available height, blood pressure, HDL and LDL measurements, with units and dates when supplied|
+|Observation|GET `Observation?patient={id}&code={LOINC-system-and-codes}`|Most recent available height, blood pressure, HDL and LDL measurements, with units and dates when supplied|
 |AllergyIntolerance|GET `AllergyIntolerance?patient={id}`|Allergy description, type, category, reactions, severity, criticality and verification status|
 |Condition|GET `Condition?patient={id}`|Medical conditions organized by clinical status, with recorded onset, abatement and verification details when available|
 |MedicationRequest|GET `MedicationRequest?patient={id}`|Active, historical and other medication orders, ordered dates and available dosage instructions|
@@ -94,7 +94,7 @@ The application uses [SMART on FHIR JavaScript client (fhirclient.js) version 3.
 |-|-|
 |Launch type|Patient standalone (launch type 3), started in `launch.html`. The patient is selected during sandbox authorization; the resulting patient context identifies the record to retrieve. This is not an EHR-embedded launch.|
 |FHIR server base URL (iss)|`sandboxIss` is built using the sandbox launch options and passed as `iss`. The SDK discovers SMART authorization and token endpoints using the server's SMART configuration.|
-|Client ID|`my\_web\_app`, a public demo application identifier. It is not a client secret or an access token. This browser-based public client does not embed a client secret.|
+|Client ID|`my_web_app`, a public demo application identifier. It is not a client secret or an access token. This browser-based public client does not embed a client secret.|
 |Scopes|The exact scope strings are defined in `launch.html` and listed below. They limit the requested access to the patient context and specified resources and actions. The authorization server may grant fewer permissions than requested.|
 |Redirect URI|`index.html`, resolved to `https://debbybemil.github.io/Smart-App-Patient-Check-in/index.html`. A deployment with registered clients must use the approved redirect URI so the authorization response returns to the intended application.|
 |Starting authorization|`FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })` initiates SMART discovery and authorization and redirects the browser to the sandbox. The SDK manages protocol details including state and PKCE for the public-client exchange.|
