@@ -506,6 +506,45 @@
   font-weight: 700;
   color: #123c56;
 }  
+  /* Expandable appointment groups */
+
+#appointments-list > li.appointment-group {
+  background: #f8fafc;
+  border: 1px solid #cbd5df;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.appointment-group summary {
+  color: #075580;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.appointment-group details[open] summary {
+  border-bottom: 1px solid #cbd5df;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+
+.appointment-group ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#appointments-list .appointment-group li {
+  background: #ffffff;
+  border-left: 4px solid #075580;
+}
+
+.appointment-group p {
+  color: #475569;
+  font-size: 15px;
+  margin-bottom: 0;
+}  
   </style>
 </head>
 <body>
@@ -1166,7 +1205,96 @@ resource.authoredOn
   });
 }
         
-         
+if (resourceType === "Appointment") {
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  const appointmentGroups = {
+    today: [],
+    upcoming: [],
+    history: [],
+    unknown: []
+  };
+
+  records.forEach(resource => {
+    const start = Date.parse(resource.start);
+
+    if (Number.isNaN(start)) {
+      appointmentGroups.unknown.push(resource);
+    } else if (start < today.getTime()) {
+      appointmentGroups.history.push(resource);
+    } else if (start >= tomorrow.getTime()) {
+      appointmentGroups.upcoming.push(resource);
+    } else {
+      appointmentGroups.today.push(resource);
+    }
+  });
+
+  const groupTitles = {
+    today: "Today's Appointments",
+    upcoming: "Upcoming Appointments",
+    history: "Appointment History",
+    unknown: "Appointments Without a Recorded Date"
+  };
+
+  Object.entries(appointmentGroups).forEach(
+    ([key, appointments]) => {
+
+      if (key === "unknown" && !appointments.length) {
+        return;
+      }
+
+      appointments.sort((a, b) =>
+        key === "history"
+          ? Date.parse(b.start) - Date.parse(a.start)
+          : Date.parse(a.start) - Date.parse(b.start)
+      );
+
+      const section = document.createElement("li");
+      section.className = "appointment-group";
+
+      const details = document.createElement("details");
+      details.open = key === "today";
+
+      const heading = document.createElement("summary");
+      heading.textContent =
+        groupTitles[key] + " (" + appointments.length + ")";
+
+      const groupList = document.createElement("ul");
+
+      appointments.forEach(resource => {
+        const item = document.createElement("li");
+        item.textContent = formatter(resource);
+        groupList.appendChild(item);
+      });
+
+      details.appendChild(heading);
+
+      if (appointments.length) {
+        details.appendChild(groupList);
+      } else {
+        const message = document.createElement("p");
+        message.textContent =
+          "No appointments found in this category.";
+        details.appendChild(message);
+      }
+
+      section.appendChild(details);
+      list.appendChild(section);
+    }
+  );
+
+  status.textContent = appointmentGroups.today.length
+    ? ""
+    : "No appointments dated today were found. " +
+      "Please contact reception if you are a walk-in patient.";
+
+  return;
+}         
 const medicationGroups = {};
         
 if (resourceType === "MedicationRequest") {
