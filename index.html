@@ -420,6 +420,48 @@
   white-space: pre-line;
   line-height: 1.8;
 }  
+  /* Clinic QR Code button */
+
+.portal-header {
+  position: relative;
+  padding-right: 220px;
+}
+
+.clinic-qr-link {
+  position: absolute;
+  top: 50%;
+  right: 30px;
+  transform: translateY(-50%);
+  background: #ffffff;
+  color: #075580;
+  padding: 14px 22px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.clinic-qr-link:hover,
+.clinic-qr-link:focus-visible {
+  background: #dcecf5;
+  color: #123c56;
+}
+
+/* Responsive layout for mobile devices */
+
+@media (max-width: 700px) {
+  .portal-header {
+    padding-right: 24px;
+  }
+
+  .clinic-qr-link {
+    position: static;
+    transform: none;
+    display: inline-block;
+    margin-top: 16px;
+  }
+}  
   </style>
 </head>
 <body>
@@ -428,6 +470,12 @@
 <header class="portal-header" id="portal-top">
   <h1>SMART Patient Portal</h1>
   <p>My Health Record</p>
+  <a href="clinic-qr.html"
+   class="clinic-qr-link"
+   target="_blank"
+   rel="noopener noreferrer">
+  Clinic QR Code
+</a>
  </header>
 
 
