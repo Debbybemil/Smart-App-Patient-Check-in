@@ -1696,6 +1696,125 @@ function buildWalkinEncounter(client, checkinTime, checkinId) {
     }
   };
 }
+   async function saveScheduledCheckin(client, appointmentId) {
+
+  if (!client?.patient?.id || !appointmentId) {
+    throw new Error("Patient or appointment context is missing.");
+  }
+
+  const server = new URL(client.state.serverUrl);
+
+  if (
+    server.origin !== "https://launch.smarthealthit.org" ||
+    !server.pathname.startsWith("/v/r4/sim/")
+  ) {
+    throw new Error("Writes are not enabled for this server.");
+  }
+
+  const scopes = (
+    client.state.tokenResponse?.scope || ""
+  ).split(/\s+/);
+
+  if (!scopes.includes("patient/Appointment.rus")) {
+    throw new Error("Appointment update authorization is missing.");
+  }
+
+  const path =
+    "Appointment/" + encodeURIComponent(appointmentId);
+
+  const appointment = await client.request(path);
+
+  if (
+    appointment.resourceType !== "Appointment" ||
+    appointment.id !== appointmentId
+  ) {
+    throw new Error("Invalid appointment record.");
+  }
+
+  const patientReferences = (appointment.participant || [])
+    .map(participant => participant.actor?.reference)
+    .filter(reference =>
+      reference && /(^|\/)Patient\/[A-Za-z0-9.-]+$/.test(reference)
+    );
+
+  const patientReference = "Patient/" + client.patient.id;
+
+  if (
+    patientReferences.length !== 1 ||
+    !(
+      patientReferences[0] === patientReference ||
+      patientReferences[0] ===
+        client.state.serverUrl.replace(/\/$/, "") +
+        "/" + patientReference
+    )
+  ) {
+    throw new Error("Appointment patient verification failed.");
+  }
+
+  const start = new Date(appointment.start);
+
+  if (
+    Number.isNaN(start.getTime()) ||
+    start.toDateString() !== new Date().toDateString()
+  ) {
+    throw new Error("Appointment is not scheduled for today.");
+  }
+
+  if (!["booked", "arrived"].includes(appointment.status)) {
+    throw new Error("Appointment is no longer eligible.");
+  }
+
+  const designatedTestAppointment =
+    appointment.identifier?.some(identifier =>
+      identifier.system ===
+        "https://debbybemil.github.io/Smart-App-Patient-Check-in/identifier/test-appointment" &&
+      Boolean(identifier.value)
+    );
+
+  if (!designatedTestAppointment) {
+    throw new Error("Appointment is not designated for write testing.");
+  }
+
+  const version = appointment.meta?.versionId;
+
+  if (!version) {
+    throw new Error("Appointment version is missing.");
+  }
+
+  await client.request({
+    url: path,
+    method: "PATCH",
+
+    headers: {
+      "Content-Type": "application/json-patch+json",
+      "If-Match": 'W/"' + version + '"'
+    },
+
+    body: JSON.stringify([
+      {
+        op: "test",
+        path: "/status",
+        value: appointment.status
+      },
+      {
+        op: "replace",
+        path: "/status",
+        value: "checked-in"
+      }
+    ])
+  });
+
+  const updatedAppointment = await client.request(path);
+
+  if (
+    updatedAppointment.id !== appointmentId ||
+    updatedAppointment.status !== "checked-in"
+  ) {
+    throw new Error("Appointment update could not be verified.");
+  }
+
+  return updatedAppointment;
+}
     async function saveWalkinEncounter(
   client, checkinTime, checkinId
 ) {
@@ -1803,6 +1922,7 @@ checkinButton.addEventListener("click", async () => {
 
   let checkinTime = new Date();
   let savedEncounter = null;
+  let savedAppointment = null;
 
   if (visitType === "walkin") {
 
@@ -1853,6 +1973,45 @@ checkinButton.addEventListener("click", async () => {
     }
   }
 
+  if (visitType === "scheduled") {
+
+  checkinSubmitting = true;
+  checkinButton.disabled = true;
+  checkinButton.textContent = "Updating Appointment...";
+
+  checkinOptions.forEach(option => {
+    option.disabled = true;
+  });
+
+  visitOptions.forEach(option => {
+    option.disabled = true;
+  });
+
+  appointmentSelect.disabled = true;
+
+  try {
+
+    savedAppointment = await saveScheduledCheckin(
+      checkinFhirClient,
+      appointmentSelect.value
+    );
+
+  } catch (error) {
+
+    checkinMessage.textContent =
+      "Unable to verify the appointment update. " +
+      "Please contact reception and check the appointment " +
+      "status before trying again.";
+
+    checkinButton.textContent = "Check-in Not Verified";
+    checkinButton.disabled = true;
+
+    return;
+
+  } finally {
+    checkinSubmitting = false;
+  }
+}
   const formattedDate =
     checkinTime.toLocaleDateString("en-GB", {
       day: "numeric",
@@ -1877,12 +2036,16 @@ checkinButton.addEventListener("click", async () => {
     : "";
 
   const finalMessage = savedEncounter
-    ? "Encounter reference: " + savedEncounter.id + "\n" +
-      "Encounter status: " + savedEncounter.status + "\n\n" +
-      "Check-in successfully saved and verified on the FHIR server."
-    : "Confirmation recorded for this session only. " +
-      "Not yet transmitted to the clinic.";
+  ? "Encounter reference: " + savedEncounter.id + "\n" +
+    "Encounter status: " + savedEncounter.status + "\n\n" +
+    "Check-in successfully saved and verified on the FHIR server."
 
+  : savedAppointment
+    ? "Appointment reference: " + savedAppointment.id + "\n" +
+      "Appointment status: " + savedAppointment.status + "\n\n" +
+      "Appointment check-in successfully updated and verified on the FHIR server."
+
+    : "Confirmation recorded for this session only.";
   checkinMessage.textContent = "";
 
   checkinStatus.textContent =
