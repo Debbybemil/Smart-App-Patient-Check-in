@@ -97,9 +97,8 @@ The application uses [SMART on FHIR JavaScript client (fhirclient.js) version 3.
 |Client ID|`my_web_app`, a public demo application identifier. It is not a client secret or an access token. This browser-based public client does not embed a client secret.|
 |Scopes|The exact scope strings are defined in `launch.html` and listed below. They limit the requested access to the patient context and specified resources and actions. The authorization server may grant fewer permissions than requested.|
 |Redirect URI|`index.html`, resolved to `https://debbybemil.github.io/Smart-App-Patient-Check-in/index.html`. A deployment with registered clients must use the approved redirect URI so the authorization response returns to the intended application.|
-|Starting authorization|`FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })` initiates SMART discovery and authorization and redirects the browser to the sandbox. The SDK manages protocol details including state and PKCE for the public-client exchange.|
-|Completing authorization|`FHIR.oauth2.ready()` handles the authorization response, exchanges the authorization code for an access token when required, and returns an authorized FHIR client. Subsequent patient reads, searches and permitted writes use that client and its bearer token.|
-
+|Starting authorization|`launch.html` calls `FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })` to initiate SMART discovery and authorization and redirect the browser to the sandbox authorization server. The SDK manages state and PKCE for the public-client authorization code exchange.|
+|Completing authorization|`index.html` calls `FHIR.oauth2.ready()` to handle the authorization response, exchange the authorization code for an access token when required, and return an authorized FHIR client. Subsequent patient reads, searches, Encounter creation and Appointment updates use that client and its bearer token.|
 ### Requested scopes
 
 |Scope|Purpose|
