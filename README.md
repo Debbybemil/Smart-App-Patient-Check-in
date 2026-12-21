@@ -4,7 +4,7 @@
 
 A patient-facing SMART on FHIR application that retrieves existing patient information and supports digital self-check-in for scheduled appointments and walk-in visits. It uses HL7 FHIR R4 and SMART authorization to exchange information with the SMART Health IT sandbox. This is an educational interoperability prototype using synthetic patient records, not a live clinic system.
 
-* [**Launch the working application**](https://debbybemil.github.io/Smart-App-Patient-Check-in/launch.html)
+* [**Launch the working application**](https://debbybemil.github.io/Smart-App-Patient-Check-in/index.html)
 * [**Clinic QR code / scan to check in**](https://debbybemil.github.io/Smart-App-Patient-Check-in/clinic-qr.html)
 * [**Source code repository**](https://github.com/Debbybemil/Smart-App-Patient-Check-in)
 * [**Hosting health check**](https://debbybemil.github.io/Smart-App-Patient-Check-in/health.html)
@@ -13,13 +13,13 @@ A patient-facing SMART on FHIR application that retrieves existing patient infor
 
 |Setting|Value|
 |-|-|
-|Starting URL|https://debbybemil.github.io/Smart-App-Patient-Check-in/launch.html|
+|Starting URL|https://debbybemil.github.io/Smart-App-Patient-Check-in/index.html|
 |Sandbox|SMART Health IT R4 sandbox (synthetic data)|
 |Launch mode|Patient standalone; sandbox launch type 3|
 |Public settings to enter|None for the default launch. The public client ID, scopes, redirect and sandbox issuer are configured in `launch.html`.|
 
 1. Open the starting URL in a browser, preferably in a fresh private window for a new patient session.
-2. The application redirects to the SMART sandbox patient sign-in or selection screen. Select a synthetic patient and complete the sandbox sign-in.
+2. Click **Sign in** on the SMART Patient Portal. The application redirects to the SMART sandbox patient selection screen. Select a synthetic patient and complete the sandbox sign-in.
 3. Review the SMART authorization request and approve the requested permissions for the demonstration.
 4. The browser returns to `index.html`. A successful launch displays **SMART Patient Portal — My Health Record**, patient details, Patient Check-in, Recent Results, Allergies, Medical Conditions, Medications and Immunizations.
 5. Review the patient's information and open **Patient Check-in**. Expand today's appointments, upcoming appointments or appointment history as appropriate.
