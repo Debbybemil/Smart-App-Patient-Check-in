@@ -5,7 +5,7 @@
 A patient-facing SMART on FHIR application that retrieves existing patient information and supports digital self-check-in for scheduled appointments and walk-in visits. It uses HL7 FHIR R4 and SMART authorization to exchange information with the SMART Health IT sandbox. This is an educational interoperability prototype using synthetic patient records, not a live clinic system.
 
 * [**Launch the working application**](https://debbybemil.github.io/Smart-App-Patient-Check-in/index.html)
-* * [**Watch the HL7 Credential Video Demonstration**](https://youtu.be/1K4w9_hbT5I)
+* [**Watch the HL7 Credential Video Demonstration**](https://youtu.be/1K4w9_hbT5I)
 * [**Clinic QR code / scan to check in**](https://debbybemil.github.io/Smart-App-Patient-Check-in/clinic-qr.html)
 * [**Source code repository**](https://github.com/Debbybemil/Smart-App-Patient-Check-in)
 * [**Hosting health check**](https://debbybemil.github.io/Smart-App-Patient-Check-in/health.html)
